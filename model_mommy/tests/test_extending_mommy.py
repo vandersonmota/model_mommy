@@ -1,59 +1,63 @@
-from import_helpers import mommy
-from import_helpers import Person, BooleanField, gen_from_list
+# -*- coding:utf-8 -*-
 
 from django.test import TestCase
+from django.db.models.fields import *
 
-__all__ = ['SimpleExtendMommy', 'LessSimpleExtendMommy']
 
 class SimpleExtendMommy(TestCase):
 
-    def test_list_generator_respects_values_from_list(self):
-        age_list = range(4, 12)
+    def test_simple_extended_mommy_example(self):
+        from model_mommy.mommy import Mommy
+        from model_mommy.models import Person
 
-        class KidMommy(mommy.Mommy):
-            attr_mapping = {
-                'age':gen_from_list(age_list)
-            }
+        class Aunt(Mommy):
+            pass
 
-        mom = KidMommy(Person)
-        kid = mom.make_one()
-
-        self.assertTrue(kid.age in age_list)
+        aunt = Aunt(Person)
+        self.cousin = aunt.make_one()
 
     def test_type_mapping_overwriting_boolean_model_behavior(self):
-        class SadPeopleMommy(mommy.Mommy):
+        from model_mommy.mommy import Mommy
+        from model_mommy.models import Person
+
+        class SadPeopleMommy(Mommy):
             def __init__(self, model):
                 super(SadPeopleMommy, self).__init__(model)
                 self.type_mapping.update({
-                    BooleanField:lambda:False
+                    BooleanField: lambda: False
                 })
 
-        assert Person._meta.get_field('happy').default is True
         sad_people_mommy = SadPeopleMommy(Person)
         person = sad_people_mommy.make_one()
 
+        # making sure this person is sad >:D
         self.assertEqual(person.happy, False)
 
 
 class LessSimpleExtendMommy(TestCase):
 
-    def test_unexistent_required_field(self):
-        gen_oposite = lambda x:not x
+    def test_fail_no_field_attr_string_to_generator_required(self):
+        from model_mommy.mommy import Mommy
+        from model_mommy.models import Person
+
+        gen_oposite = lambda x: not x
         gen_oposite.required = ['house']
 
-        class SadPeopleMommy(mommy.Mommy):
-            attr_mapping = {'happy':gen_oposite}
+        class SadPeopleMommy(Mommy):
+            attr_mapping = {'happy': gen_oposite}
 
         mom = SadPeopleMommy(Person)
-        self.assertRaises(AttributeError, mom.make_one)
+        self.assertRaises(AttributeError, lambda: mom.make_one())
 
-    #TODO: put a better name
     def test_string_to_generator_required(self):
-        gen_oposite = lambda default:not default
+        from model_mommy.mommy import Mommy
+        from model_mommy.models import Person
+
+        gen_oposite = lambda default: not default
         gen_oposite.required = ['default']
 
-        class SadPeopleMommy(mommy.Mommy):
-            attr_mapping = {'happy':gen_oposite}
+        class SadPeopleMommy(Mommy):
+            attr_mapping = {'happy': gen_oposite}
 
         happy_field = Person._meta.get_field('happy')
         mom = SadPeopleMommy(Person)
@@ -61,10 +65,13 @@ class LessSimpleExtendMommy(TestCase):
         self.assertEqual(person.happy, not happy_field.default)
 
     def test_fail_pass_non_string_to_generator_required(self):
-        gen_age = lambda x:10
+        from model_mommy.mommy import Mommy
+        from model_mommy.models import Person
 
-        class MyMommy(mommy.Mommy):
-            attr_mapping = {'age':gen_age}
+        gen_age = lambda x: 10
+
+        class MyMommy(Mommy):
+            attr_mapping = {'age': gen_age}
 
         mom = MyMommy(Person)
 

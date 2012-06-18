@@ -104,22 +104,22 @@ class TestExecutingRecipes(TestCase):
     def test_model_with_foreign_key(self):
         dog = mommy.make_recipe('model_mommy.dog')
         self.assertEqual(dog.breed, 'Pug')
-        self.assertTrue(isinstance(dog.owner, Person))
+        self.assertIsInstance(dog.owner, Person)
         self.assertNotEqual(dog.owner.id, None)
 
         dog = mommy.prepare_recipe('model_mommy.dog')
         self.assertEqual(dog.breed, 'Pug')
-        self.assertTrue(isinstance(dog.owner, Person))
+        self.assertIsInstance(dog.owner, Person)
         self.assertNotEqual(dog.owner.id, None)
 
     def test_make_recipe(self):
         person = mommy.make_recipe('model_mommy.person')
-        self.assertTrue(isinstance(person, Person))
+        self.assertIsInstance(person, Person)
         self.assertNotEqual(person.id, None)
 
     def test_prepare_recipe(self):
         person = mommy.prepare_recipe('model_mommy.person')
-        self.assertTrue(isinstance(person, Person))
+        self.assertIsInstance(person, Person)
         self.assertEqual(person.id, None)
 
     def test_make_recipe_with_args(self):
@@ -136,6 +136,26 @@ class TestExecutingRecipes(TestCase):
         recipe_name = 'model_mommy.tests.sub_package.person'
         person = mommy.prepare_recipe(recipe_name)
         self.assertEqual(person.name, 'John Deeper')
+
+    def test_make_many_recipes(self):
+        persons = mommy.make_many_recipes('model_mommy.person')
+        self.assertIsInstance(persons, list)
+        self.assertEqual(len(persons), mommy.MAX_MANY_QUANTITY)
+        for person in persons:
+            self.assertIsInstance(person, Person)
+            self.assertNotEqual(person.id, None)
+
+    def test_make_many_recipes_with_specified_quantity(self):
+        quantity = 2
+        persons = mommy.make_many_recipes('model_mommy.person', quantity=quantity)
+        self.assertIsInstance(persons, list)
+        self.assertEqual(len(persons), quantity)
+
+    def test_make_many_with_model_args(self):
+        persons = mommy.make_many_recipes('model_mommy.person', name='Dennis Ritchie', age=70)
+        for person in persons:
+            self.assertEqual(person.name, 'Dennis Ritchie')
+            self.assertEqual(person.age, 70)
 
 class ForeignKeyTestCase(TestCase):
     def test_returns_a_callable(self):

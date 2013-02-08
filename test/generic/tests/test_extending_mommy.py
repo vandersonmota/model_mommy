@@ -21,18 +21,6 @@ class SimpleExtendMommy(TestCase):
 
         self.assertTrue(kid.age in age_list)
 
-    def test_type_mapping_overwriting_boolean_model_behavior(self):
-        class SadPeopleMommy(mommy.Mommy):
-            def __init__(self, model):
-                super(SadPeopleMommy, self).__init__(model)
-                self.type_mapping.update({BooleanField: lambda: False})
-
-        assert Person._meta.get_field('happy').default is True
-        sad_people_mommy = SadPeopleMommy(Person)
-        person = sad_people_mommy.make_one()
-
-        self.assertEqual(person.happy, False)
-
 
 class LessSimpleExtendMommy(TestCase):
 
@@ -52,12 +40,17 @@ class LessSimpleExtendMommy(TestCase):
         gen_oposite.required = ['default']
 
         class SadPeopleMommy(mommy.Mommy):
-            attr_mapping = {'happy': gen_oposite}
+            attr_mapping = {
+                'happy': gen_oposite,
+                'unhappy': gen_oposite,
+            }
 
         happy_field = Person._meta.get_field('happy')
+        unhappy_field = Person._meta.get_field('unhappy')
         mom = SadPeopleMommy(Person)
         person = mom.make_one()
         self.assertEqual(person.happy, not happy_field.default)
+        self.assertEqual(person.unhappy, not unhappy_field.default)
 
     def test_fail_pass_non_string_to_generator_required(self):
         gen_age = lambda x: 10

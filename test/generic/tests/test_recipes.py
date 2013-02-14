@@ -2,7 +2,7 @@
 
 from django.test import TestCase
 from model_mommy import mommy
-from model_mommy.recipe import Recipe, foreign_key
+from model_mommy.recipe import Recipe, foreign_key, RecipeForeignKey
 from model_mommy.timezone import now
 from test.generic.models import Person, DummyNumbersModel, DummyBlankFieldsModel
 
@@ -197,13 +197,12 @@ class TestExecutingRecipes(TestCase):
             self.assertEqual(person.age, 70)
 
 class ForeignKeyTestCase(TestCase):
-    def test_returns_a_callable(self):
+    def test_foreign_key_method_returns_a_recipe_foreign_key_object(self):
         number_recipe = Recipe(DummyNumbersModel,
             float_field = 1.6
         )
-        method = foreign_key(number_recipe)
-        self.assertTrue(callable(method))
-        self.assertTrue(method.im_self, number_recipe)
+        obj = foreign_key(number_recipe)
+        self.assertIsInstance(obj, RecipeForeignKey)
 
     def test_not_accept_other_type(self):
         with self.assertRaises(TypeError) as c:
@@ -214,7 +213,7 @@ class ForeignKeyTestCase(TestCase):
     def test_do_not_create_related_model(self):
         """
           It should not attempt to create other object when
-          passing an argument
+          passing the object as argument
         """
         person = mommy.make_recipe('test.generic.person')
         self.assertEqual(Person.objects.count(), 1)
@@ -223,3 +222,20 @@ class ForeignKeyTestCase(TestCase):
         mommy.prepare_recipe('test.generic.dog', owner=person)
         self.assertEqual(Person.objects.count(), 1)
 
+    def test_do_query_lookup_for_recipes_make_method(self):
+        """
+          It should not attempt to create other object when
+          using query lookup syntax
+        """
+        dog = mommy.make_recipe('test.generic.dog', owner__name='James')
+        self.assertEqual(Person.objects.count(), 1)
+        self.assertEqual(dog.owner.name, 'James')
+
+    def test_do_query_lookup_for_recipes_prepare_method(self):
+        """
+          It should not attempt to create other object when
+          using query lookup syntax
+        """
+        dog = mommy.prepare_recipe('test.generic.dog', owner__name='James')
+        self.assertEqual(Person.objects.count(), 1)
+        self.assertEqual(dog.owner.name, 'James')

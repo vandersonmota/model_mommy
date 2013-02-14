@@ -12,6 +12,8 @@ class Recipe(object):
         self.model = model
 
     def _mapping(self, new_attrs):
+        fk_fields_attrs = dict((k, v) for k, v in new_attrs.items() if '__' in k)
+        new_attrs = dict((k, v) for k, v in new_attrs.items() if not '__' in k)
         mapping = self.attr_mapping.copy()
         for k, v in self.attr_mapping.items():
             # do not generate values if field value is provided
@@ -19,6 +21,9 @@ class Recipe(object):
                 continue
             if callable(v):
                 mapping[k] = v()
+            elif isinstance(v, RecipeForeignKey):
+                recipe_attrs = mommy.filter_fk_attrs(k, **fk_fields_attrs)
+                mapping[k] = v.recipe.make(**recipe_attrs)
         mapping.update(new_attrs)
         return mapping
 
@@ -29,20 +34,26 @@ class Recipe(object):
         return mommy.prepare_one(self.model, **self._mapping(attrs))
 
 
+class RecipeForeignKey(object):
+
+    def __init__(self, recipe):
+        if isinstance(recipe, Recipe):
+            self.recipe = recipe
+        elif isinstance(recipe, str):
+            frame = inspect.stack()[2]
+            caller_module = inspect.getmodule(frame[0])
+            recipe = getattr(caller_module, recipe)
+            if recipe:
+                self.recipe = recipe
+            else:
+                raise RecipeNotFound
+        else:
+            raise TypeError('Not a recipe')
+
+
 def foreign_key(recipe):
     """
       Returns the callable, so that the associated model
       will not be created during the recipe definition.
     """
-    if isinstance(recipe, Recipe):
-        return recipe.make
-    elif isinstance(recipe, str):
-        frame = inspect.stack()[1]
-        caller_module = inspect.getmodule(frame[0])
-        recipe = getattr(caller_module, recipe)
-        if recipe:
-            return recipe.make
-        else:
-            raise RecipeNotFound
-    else:
-        raise TypeError('Not a recipe')
+    return RecipeForeignKey(recipe)

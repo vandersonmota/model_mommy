@@ -39,7 +39,7 @@ To create a persisted instance, just call *Mommy*:
     from model_mommy import mommy
     from family.models import Kid
 
-    kid = mommy.make_one(Kid)
+    kid = mommy.make(Kid)
 
 No need to pass attributes every damn time.
 
@@ -50,10 +50,10 @@ Importing every model over and over again is boring. So let *Mommy* import them 
     from model_mommy import mommy
 
     # 1st form: app_label.model_name
-    kid = mommy.make_one('family.Kid')
+    kid = mommy.make('family.Kid')
 
     # 2nd form: model_name
-    dog = mommy.make_one('Dog')
+    dog = mommy.make('Dog')
 
 
 .. [1] You can only use the 2nd form on unique model names. If you have an app
@@ -79,7 +79,7 @@ when you ask *Mommy*:
 
     from model_mommy import mommy
 
-    rex = mommy.make_one('family.Dog')
+    rex = mommy.make('family.Dog')
 
 She will also create the `Kid`, automagically.
 
@@ -93,7 +93,7 @@ Of course it's possible to explicitly set values for attributes.
 
     from model_mommy import mommy
 
-    another_kid = mommy.make_one('family.Kid', age=3)
+    another_kid = mommy.make('family.Kid', age=3)
 
 Related objects attributes are also reachable:
 
@@ -101,7 +101,7 @@ Related objects attributes are also reachable:
 
     from model_mommy import mommy
 
-    bobs_dog = mommy.make_one('family.Dog', owner__name='Bob')
+    bobs_dog = mommy.make('family.Dog', owner__name='Bob')
 
 
 Non persistent objects
@@ -113,10 +113,30 @@ If don't need a persisted object, *Mommy* can handle this for you as well:
 
     from model_mommy import mommy
 
-    kid = mommy.prepare_one('family.Kid')
+    kid = mommy.prepare('family.Kid')
 
-It works like `make_one`, but it doesn't persist the instance.
+It works like `make`, but it doesn't persist the instance.
 
+More than one instance
+----------------------
+
+If you need to create more than one instance of the model, you can use the `_quantity` parameter for it:
+
+.. code-block:: python
+
+    from model_mommy import mommy
+
+    kids = mommy.make('family.Kid', _quantity=3)
+    assert len(kids) == 3
+
+It also works with `prepare`:
+
+.. code-block:: python
+
+    from model_mommy import mommy
+
+    kids = mommy.prepare('family.Kid', _quantity=3)
+    assert len(kids) == 3
 
 How mommy behaves?
 ==================
@@ -186,6 +206,8 @@ Or if you don't want a persisted instance:
 
     mommy.prepare_recipe('family.person')
 
+You can use the `_quantity` parameter as well if you want to create more than one object from a single recipe.
+
 
 Recipes with foreign keys
 -------------------------
@@ -252,6 +274,17 @@ Passing values when calling `make_recipe` or `prepare_recipe` will override the 
     mommy.make_recipe('model_mommy.person', name='Peter Parker')
 
 This is useful when you have to create multiple objects and you have some unique field, for instance.
+
+
+Deprecation Warnings
+====================
+
+Because of the changes of model_mommy's API, the following methods are deprecated and will be removed in one of the future releases:
+
+  * `mommy.make_one` -> should use the method `mommy.make` instead
+  * `mommy.prepare_one` -> should use the method `mommy.prepare` instead
+  * `mommy.make_many` -> should use the method `mommy.make` with the `_quantity` parameter instead
+  * `mommy.make_many_from_recipe` -> should use the method `mommy.make_recipe` with the `_quantity` parameter instead
 
 
 Contributing

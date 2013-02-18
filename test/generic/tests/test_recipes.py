@@ -4,6 +4,7 @@ from django.test import TestCase
 from model_mommy import mommy
 from model_mommy.recipe import Recipe, foreign_key, RecipeForeignKey
 from model_mommy.timezone import now
+from model_mommy.exceptions import InvalidQuantityException
 from test.generic.models import Person, DummyNumbersModel, DummyBlankFieldsModel
 
 
@@ -156,6 +157,54 @@ class TestExecutingRecipes(TestCase):
         self.assertIsInstance(person, Person)
         self.assertNotEqual(person.id, None)
 
+    def test_make_recipe_with_quantity_parameter(self):
+        people = mommy.make_recipe('test.generic.person', _quantity=3)
+        self.assertEqual(len(people), 3)
+        for person in people:
+            self.assertIsInstance(person, Person)
+            self.assertNotEqual(person.id, None)
+
+    def test_make_recipe_with_quantity_parameter_respection_model_args(self):
+        people = mommy.make_recipe('test.generic.person', _quantity=3, name='Dennis Ritchie', age=70)
+        self.assertEqual(len(people), 3)
+        for person in people:
+            self.assertEqual(person.name, 'Dennis Ritchie')
+            self.assertEqual(person.age, 70)
+
+    def test_make_recipe_raises_correct_exception_if_invalid_quantity(self):
+        self.assertRaises(
+            InvalidQuantityException,
+            mommy.make_recipe, 'test.generic.person', _quantity="hi"
+        )
+        self.assertRaises(
+            InvalidQuantityException,
+            mommy.make_recipe, 'test.generic.person', _quantity=-1
+        )
+
+    def test_prepare_recipe_with_quantity_parameter(self):
+        people = mommy.prepare_recipe('test.generic.person', _quantity=3)
+        self.assertEqual(len(people), 3)
+        for person in people:
+            self.assertIsInstance(person, Person)
+            self.assertEqual(person.id, None)
+
+    def test_prepare_recipe_with_quantity_parameter_respection_model_args(self):
+        people = mommy.prepare_recipe('test.generic.person', _quantity=3, name='Dennis Ritchie', age=70)
+        self.assertEqual(len(people), 3)
+        for person in people:
+            self.assertEqual(person.name, 'Dennis Ritchie')
+            self.assertEqual(person.age, 70)
+
+    def test_prepare_recipe_raises_correct_exception_if_invalid_quantity(self):
+        self.assertRaises(
+            InvalidQuantityException,
+            mommy.prepare_recipe, 'test.generic.person', _quantity="hi"
+        )
+        self.assertRaises(
+            InvalidQuantityException,
+            mommy.prepare_recipe, 'test.generic.person', _quantity=-1
+        )
+
     def test_prepare_recipe(self):
         person = mommy.prepare_recipe('test.generic.person')
         self.assertIsInstance(person, Person)
@@ -177,6 +226,10 @@ class TestExecutingRecipes(TestCase):
         self.assertEqual(person.name, 'John Deeper')
 
     def test_make_many_from_recipe(self):
+        """
+        make_many_from_recipe is deprecated, so this test must be deleted when
+        the method is
+        """
         persons = mommy.make_many_from_recipe('test.generic.person')
         self.assertIsInstance(persons, list)
         self.assertEqual(len(persons), mommy.MAX_MANY_QUANTITY)
@@ -185,12 +238,20 @@ class TestExecutingRecipes(TestCase):
             self.assertNotEqual(person.id, None)
 
     def test_make_many_from_recipe_with_specified_quantity(self):
+        """
+        make_many_from_recipe is deprecated, so this test must be deleted when
+        the method is
+        """
         quantity = 2
         persons = mommy.make_many_from_recipe('test.generic.person', quantity=quantity)
         self.assertIsInstance(persons, list)
         self.assertEqual(len(persons), quantity)
 
     def test_make_many_with_model_args(self):
+        """
+        make_many_from_recipe is deprecated, so this test must be deleted when
+        the method is
+        """
         persons = mommy.make_many_from_recipe('test.generic.person', name='Dennis Ritchie', age=70)
         for person in persons:
             self.assertEqual(person.name, 'Dennis Ritchie')

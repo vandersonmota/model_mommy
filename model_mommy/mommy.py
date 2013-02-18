@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import warnings
+
 from django.utils import importlib
 from django.contrib.contenttypes import generic
 from django.contrib.contenttypes.models import ContentType
@@ -19,7 +21,7 @@ except ImportError:
     BigIntegerField = IntegerField
 
 import generators
-from exceptions import ModelNotFound, AmbiguousModelName
+from exceptions import ModelNotFound, AmbiguousModelName, InvalidQuantityException
 
 recipes = None
 
@@ -32,20 +34,25 @@ mock_file_txt = join(dirname(__file__), 'mock_file.txt')
 #TODO: improve related models handling
 foreign_key_required = [lambda field: ('model', field.related.parent_model)]
 
-MAX_SELF_REFERENCE_LOOPS = 2
 MAX_MANY_QUANTITY = 5
 
-def make_one(model, make_m2m=True, **attrs):
+def make(model, _quantity=None, make_m2m=True, **attrs):
     """
     Creates a persisted instance from a given model its associated models.
     It fill the fields with random values or you can specify
     which fields you want to define its values by yourself.
     """
     mommy = Mommy(model, make_m2m=make_m2m)
-    return mommy.make_one(**attrs)
+    if _quantity and (not isinstance(_quantity, int) or _quantity < 1):
+        raise InvalidQuantityException
+
+    if _quantity:
+        return [mommy.make(**attrs) for i in range(_quantity)]
+    else:
+        return mommy.make(**attrs)
 
 
-def prepare_one(model, **attrs):
+def prepare(model, _quantity=None, **attrs):
     """
     Creates a BUT DOESN'T persist an instance from a given model its
     associated models.
@@ -53,13 +60,14 @@ def prepare_one(model, **attrs):
     which fields you want to define its values by yourself.
     """
     mommy = Mommy(model)
-    return mommy.prepare(**attrs)
+    if _quantity and (not isinstance(_quantity, int) or _quantity < 1):
+        raise InvalidQuantityException
 
+    if _quantity:
+        return [mommy.prepare(**attrs) for i in range(_quantity)]
+    else:
+        return mommy.prepare(**attrs)
 
-def make_many(model, quantity=None, **attrs):
-    quantity = quantity or MAX_MANY_QUANTITY
-    mommy = Mommy(model)
-    return [mommy.make_one(**attrs) for i in range(quantity)]
 
 def _recipe(name):
     splited_name = name.split('.')
@@ -67,19 +75,19 @@ def _recipe(name):
     recipes = importlib.import_module('.'.join([app, 'mommy_recipes']))
     return getattr(recipes, recipe_name)
 
-def make_recipe(mommy_recipe_name, **new_attrs):
-    return _recipe(mommy_recipe_name).make(**new_attrs)
+def make_recipe(mommy_recipe_name, _quantity=None, **new_attrs):
+    return _recipe(mommy_recipe_name).make(_quantity=_quantity, **new_attrs)
 
-def prepare_recipe(mommy_recipe_name, **new_attrs):
-    return _recipe(mommy_recipe_name).prepare(**new_attrs)
+def prepare_recipe(mommy_recipe_name, _quantity=None, **new_attrs):
+    return _recipe(mommy_recipe_name).prepare(_quantity=_quantity, **new_attrs)
 
-def make_many_from_recipe(mommy_recipe_name, quantity=None, **new_attrs):
-    quantity = quantity or MAX_MANY_QUANTITY
-    return [make_recipe(mommy_recipe_name, **new_attrs) for x in range(quantity)]
 
-make_one.required = foreign_key_required
-prepare_one.required = foreign_key_required
-make_many.required = foreign_key_required
+def __m2m_generator(model, **attrs):
+    return make(model, _quantity=MAX_MANY_QUANTITY, **attrs)
+
+make.required = foreign_key_required
+prepare.required = foreign_key_required
+__m2m_generator.required = foreign_key_required
 
 default_mapping = {
     BooleanField: generators.gen_boolean,
@@ -97,9 +105,9 @@ default_mapping = {
     TextField: generators.gen_text,
     SlugField: generators.gen_slug,
 
-    ForeignKey: make_one,
-    OneToOneField: make_one,
-    ManyToManyField: make_many,
+    ForeignKey: make,
+    OneToOneField: make,
+    ManyToManyField: __m2m_generator,
 
     DateField: generators.gen_date,
     DateTimeField: generators.gen_datetime,
@@ -196,21 +204,21 @@ class Mommy(object):
         else:
             self.model = self.finder.get_model(model)
 
-    def make_one(self, **attrs):
+    def make(self, **attrs):
         '''Creates and persists an instance of the model
         associated with Mommy instance.'''
-        return self._make_one(commit=True, **attrs)
+        return self._make(commit=True, **attrs)
 
     def prepare(self, **attrs):
         '''Creates, but do not persists, an instance of the model
         associated with Mommy instance.'''
-        self.type_mapping[ForeignKey] = prepare_one
-        return self._make_one(commit=False, **attrs)
+        self.type_mapping[ForeignKey] = prepare
+        return self._make(commit=False, **attrs)
 
     def get_fields(self):
         return self.model._meta.fields + self.model._meta.many_to_many
 
-    def _make_one(self, commit=True, **attrs):
+    def _make(self, commit=True, **attrs):
         is_fk_field = lambda x: '__' in x
         model_attrs = dict((k, v) for k, v in attrs.items() if not is_fk_field(k))
         fk_attrs = dict((k, v) for k, v in attrs.items() if is_fk_field(k))
@@ -335,3 +343,33 @@ def filter_fk_attrs(field_name, **fk_attrs):
             clean_dict[k] = v
 
     return clean_dict
+
+
+### DEPRECATED METHODS (should be removed on the future)
+def make_many(model, quantity=None, **attrs):
+    msg = "make_many is deprecated. You should use make with _quantity parameter."
+    warnings.warn(msg, DeprecationWarning)
+    quantity = quantity or MAX_MANY_QUANTITY
+    mommy = Mommy(model)
+    return [mommy.make(**attrs) for i in range(quantity)]
+
+
+def make_one(model, make_m2m=True, **attrs):
+    msg = "make_one is deprecated. You should use the method make instead."
+    warnings.warn(msg, DeprecationWarning)
+    mommy = Mommy(model, make_m2m=make_m2m)
+    return mommy.make(**attrs)
+
+
+def prepare_one(model, **attrs):
+    msg = "prepare_one is deprecated. You should use the method prepare instead."
+    warnings.warn(msg, DeprecationWarning)
+    mommy = Mommy(model)
+    return mommy.prepare(**attrs)
+
+
+def make_many_from_recipe(mommy_recipe_name, quantity=None, **new_attrs):
+    msg = "make_many_from_recipe is deprecated. You should use the method make_recipe with the _quantity parameter instead."
+    warnings.warn(msg, DeprecationWarning)
+    quantity = quantity or MAX_MANY_QUANTITY
+    return [make_recipe(mommy_recipe_name, **new_attrs) for x in range(quantity)]

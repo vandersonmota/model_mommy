@@ -14,6 +14,7 @@ from django.db.models import (\
     BooleanField, DecimalField, FloatField,
     FileField, ImageField,
     ForeignKey, ManyToManyField, OneToOneField)
+from django.contrib.gis.db.models import PointField
 
 try:
     from django.db.models import BigIntegerField
@@ -21,6 +22,7 @@ except ImportError:
     BigIntegerField = IntegerField
 
 import generators
+import spatial_generators
 from exceptions import ModelNotFound, AmbiguousModelName, InvalidQuantityException
 
 recipes = None
@@ -119,6 +121,8 @@ default_mapping = {
     ImageField: generators.gen_image_field,
 
     ContentType: generators.gen_content_type,
+
+    PointField: spatial_generators.gen_point
 }
 
 

@@ -14,7 +14,7 @@ from django.db.models import (\
     BooleanField, DecimalField, FloatField,
     FileField, ImageField,
     ForeignKey, ManyToManyField, OneToOneField)
-from django.contrib.db.models import PointField
+from django.contrib.gis.db.models import PointField
 
 try:
     from django.db.models import BigIntegerField

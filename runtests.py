@@ -21,12 +21,17 @@ def configure_settings(options):
         params = dict(
             DATABASES={
                 'default': {
-                    'ENGINE': 'django.db.backends.sqlite3',
-                    'NAME': ':memory:',
+                    'ENGINE': 'django.contrib.gis.db.backends.postgis',
+                    'NAME': 'mommy',
+                    'USER': 'postgres',
+                    'PASSWORD': 'ghosted21',
+                    'HOST': 'localhost',
+                    'PORT': '5432'
                 }
             },
             INSTALLED_APPS = (
                 'django.contrib.contenttypes',
+                'django.contrib.gis',
                 'test.generic',
                 'test.ambiguous',
             ),

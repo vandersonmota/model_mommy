@@ -7,6 +7,7 @@
 from decimal import Decimal
 
 from django.db import models
+from django.contrib.gis.db import models as geomodels
 from django.core.files.storage import FileSystemStorage
 
 from django.contrib.contenttypes.models import ContentType
@@ -162,3 +163,12 @@ class SchoolEnrollment(models.Model):
 
 class NonAbstractPerson(Person):
     pass
+
+class PointModel(geomodels.Model):
+    geometry = geomodels.PointField()
+
+class NonDefaultSridPointModel(geomodels.Model):
+    geometry = geomodels.PointField(srid=4674)
+
+class NonDefaultDimPointModel(geomodels.Model):
+    geometry = geomodels.PointField(dim=3)

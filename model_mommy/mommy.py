@@ -14,7 +14,7 @@ from django.db.models import (\
     BooleanField, DecimalField, FloatField,
     FileField, ImageField,
     ForeignKey, ManyToManyField, OneToOneField)
-from django.contrib.gis.db.models import PointField
+from django.contrib.gis.db.models import PointField, GeometryField
 
 try:
     from django.db.models import BigIntegerField
@@ -348,6 +348,20 @@ def get_required_values(generator, field):
             else:
                 raise ValueError("Required value '%s' is of wrong type. \
                                   Don't make mommy sad." % str(item))
+
+    if isinstance(field, GeometryField):
+
+        srid = field.srid
+
+        has_z = field.dim == 3
+
+        geometry_attrs = {"srid": srid }
+
+        if has_z:
+            geometry_attrs["min_z"] = 0
+            geometry_attrs["max_z"] = 100
+
+        rt.update(geometry_attrs)
 
     return rt
 

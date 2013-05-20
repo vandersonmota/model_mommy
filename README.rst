@@ -83,6 +83,16 @@ when you ask *Mommy*:
 
 She will also create the `Kid`, automagically.
 
+GeoDjango support
+-----------------
+
+GeoDjango support is experimental right now and it only handles PointField geometries.
+The spatial point generator will identify your SRID and the number of dimensions and
+will generate the Point accordingly (2d, 3d and with the geometry declared SRID).
+
+One caveat is that for now the generator have a fixed spatial bounds (-90,-180, 90, 180)
+but later on that will be fixed, generating the point inside the SRID bounding box (UTM, geodesic and Web Mercator).
+
 
 Defining some attributes
 ------------------------

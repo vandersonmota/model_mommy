@@ -58,6 +58,7 @@ def foreign_key(recipe):
 def seq(value):
     return Sequence(value)
 
+
 class Sequence(object):
 
     def __init__(self, value):
@@ -76,3 +77,13 @@ class Sequence(object):
         return self.value + type(self.value)(inc)
 
 
+class UnpackingSequence(object):
+
+    def __init__(self, values):
+        self.values = values
+        self.counter = 0
+
+    def gen(self, *args, **kwargs):
+        values = self.values[self.counter]
+        self.counter += 1
+        return values

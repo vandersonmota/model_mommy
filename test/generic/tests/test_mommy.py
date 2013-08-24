@@ -141,6 +141,14 @@ class MommyRepeatedCreatesSimpleModel(TestCase):
             InvalidQuantityException, mommy.prepare, model=Person, _quantity=-1
         )
 
+    def test_make_should_create_objects_respecting_quantity_parameter(self):
+        people = mommy.make(Person, name=mommy.pack('Alice', 'Bob', 'Cris'), _quantity=3)
+        self.assertEqual(Person.objects.count(), 3)
+        persons = Person.objects.all()
+        self.assertEqual('Alice', persons[0].name)
+        self.assertEqual('Bob', persons[1].name)
+        self.assertEqual('Cris', persons[2].name)
+
     def test_make_many_method(self):
         """
         make_many method is deprecated, so this test must be removed when the

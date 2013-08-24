@@ -23,7 +23,7 @@ except ImportError:
 
 import generators
 from exceptions import ModelNotFound, AmbiguousModelName, InvalidQuantityException
-from recipe import Sequence
+from recipe import Sequence, UnpackingSequence
 
 recipes = None
 
@@ -254,7 +254,7 @@ class Mommy(object):
                     continue
                 else:
                     model_attrs[field.name] = self.generate_value(field)
-            elif isinstance(model_attrs[field.name], Sequence):
+            elif hasattr(model_attrs[field.name], 'gen'):
                 model_attrs[field.name] = model_attrs[field.name].gen(self.model)
 
         return self.instance(model_attrs, _commit=commit)
@@ -329,6 +329,9 @@ class Mommy(object):
 
         return generator(**generator_attrs)
 
+
+def pack(*args):
+    return UnpackingSequence(args)
 
 def get_required_values(generator, field):
     '''

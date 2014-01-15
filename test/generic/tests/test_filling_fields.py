@@ -7,7 +7,8 @@ from django.test import TestCase
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.db.models.fields import CharField, TextField, SlugField
-from django.db.models.fields import DateField, DateTimeField,TimeField, EmailField
+from django.db.models.fields import (DateField, DateTimeField, TimeField,
+                                     EmailField)
 from django.db.models.fields import IntegerField, SmallIntegerField
 from django.db.models.fields import PositiveSmallIntegerField
 from django.db.models.fields import PositiveIntegerField
@@ -34,7 +35,9 @@ from test.generic.models import DummyDecimalModel, DummyEmailModel
 from test.generic.models import DummyGenericForeignKeyModel
 from test.generic.models import DummyFileFieldModel
 from test.generic.models import DummyImageFieldModel
-from test.generic.models import CustomFieldWithoutGeneratorModel, CustomFieldWithGeneratorModel
+from test.generic.models import (CustomFieldWithoutGeneratorModel,
+                                 CustomFieldWithGeneratorModel,
+                                 CustomFieldSecondSubClass)
 
 __all__ = [
     'StringFieldsFilling', 'BooleanFieldsFilling', 'DateTimeFieldsFilling',
@@ -269,14 +272,19 @@ class FillingImageFileField(TestCase):
 class FillingCustomFields(TestCase):
 
     def setUp(self):
-        generator_dict = {'test.generic.fields.CustomFieldWithGenerator': lambda: "value"}
+        generator_dict = \
+            {'test.generic.fields.CustomFieldWithGenerator': lambda: "value"}
         setattr(settings, 'MOMMY_CUSTOM_FIELDS_GEN', generator_dict)
 
     def tearDown(self):
         delattr(settings, 'MOMMY_CUSTOM_FIELDS_GEN')
 
     def test_raises_unsupported_field_for_custom_field(self):
-        self.assertRaises(TypeError, mommy.make, CustomFieldWithoutGeneratorModel)
+        self.assertRaises(TypeError, mommy.make, CustomFieldSecondSubClass)
+
+    def test_checking_parent_type_of_custom_field(self):
+        obj = mommy.make(CustomFieldWithoutGeneratorModel)
+        self.assertIsInstance(obj.custom_value, string_types)
 
     def test_uses_generator_defined_on_settings_for_custom_field(self):
         obj = mommy.make(CustomFieldWithGeneratorModel)

@@ -5,3 +5,6 @@ class CustomFieldWithGenerator(models.TextField):
 
 class CustomFieldWithoutGenerator(models.TextField):
     pass
+
+class CustomFieldSecondSubClass(CustomFieldWithoutGenerator):
+    pass

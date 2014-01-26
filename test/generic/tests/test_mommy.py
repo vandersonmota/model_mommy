@@ -1,4 +1,5 @@
 # -*- coding:utf-8 -*-
+import string
 from decimal import Decimal
 
 from django.test import TestCase
@@ -94,7 +95,7 @@ class MommyCreatesSimpleModel(TestCase):
         """
         person = mommy.prepare_one(Person)
         self.assertIsInstance(person, Person)
-        self.assertEqual(Person.objects.all().count(), 0)
+        self.assertEqual(Person.objects.count(), 0)
         self.assertEqual(person.id, None)
 
     def test_non_abstract_model_creation(self):
@@ -368,3 +369,18 @@ else:
                 'ip': generators.gen_ipv6(),
             }
             self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
+
+
+class GeneratesStrings(TestCase):
+    def test_generates_strings(self):
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_letters),string.ascii_letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_lowercase),string.ascii_lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_uppercase),string.ascii_uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.digits),string.digits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.hexdigits),string.hexdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.letters),string.letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.lowercase),string.lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.octdigits),string.octdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.punctuation),string.punctuation)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.uppercase),string.uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.whitespace),string.whitespace)

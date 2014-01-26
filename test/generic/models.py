@@ -30,8 +30,10 @@ GENDER_CH = [('M', 'male'), ('F', 'female')]
 class ModelWithImpostorField(models.Model):
     pass
 
+
 class Profile(models.Model):
     email = models.EmailField()
+
 
 class User(models.Model):
     profile = models.ForeignKey(Profile, blank=True, null=True)
@@ -67,8 +69,10 @@ class Dog(models.Model):
     breed = models.CharField(max_length=50)
     created = models.DateTimeField(auto_now_add=True)
 
+
 class GuardDog(Dog):
     pass
+
 
 class LonelyPerson(models.Model):
     only_friend = models.OneToOneField(Person)
@@ -140,6 +144,7 @@ class DummyBlankFieldsModel(models.Model):
     blank_char_field = models.CharField(max_length=50, blank=True)
     blank_text_field = models.TextField(blank=True)
 
+
 class DummyDefaultFieldsModel(models.Model):
     default_char_field = models.CharField(max_length=50, default='default')
     default_text_field = models.TextField(default='default')
@@ -172,6 +177,7 @@ else:
 class DummyMultipleInheritanceModel(DummyDefaultFieldsModel, Person):
     my_dummy_field = models.IntegerField()
 
+
 class Ambiguous(models.Model):
     name = models.CharField(max_length=20)
 
@@ -185,6 +191,7 @@ class SchoolEnrollment(models.Model):
     start_date = models.DateField(auto_now_add=True)
     school = models.ForeignKey(School)
     student = models.ForeignKey(Person)
+
 
 class NonAbstractPerson(Person):
     dummy_count = models.IntegerField()
@@ -208,4 +215,3 @@ if VERSION < (1, 4):
 else:
     class DummyGenericIPAddressFieldModel(models.Model):
         ip = models.GenericIPAddressField()  # New in Django 1.4
-    

@@ -88,8 +88,8 @@ def gen_time():
     return now().time()
 
 
-def gen_string(max_length):
-    return u''.join(choice(string.ascii_letters) for i in range(max_length))
+def gen_string(max_length, chars=string.ascii_letters):
+    return u''.join(choice(chars) for i in range(max_length))
 gen_string.required = ['max_length']
 
 

@@ -1,5 +1,6 @@
 # -*- coding:utf-8 -*-
 import string
+import re
 from decimal import Decimal
 
 from django.test import TestCase
@@ -363,7 +364,7 @@ else:
                 'ip': generators.gen_ipv4(),
             }
             self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
-        
+
         def test_create_model_with_valid_ipv6(self):
             form_data = {
                 'ip': generators.gen_ipv6(),
@@ -373,14 +374,25 @@ else:
 
 class GeneratesStrings(TestCase):
     def test_generates_strings(self):
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_letters),string.ascii_letters)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_lowercase),string.ascii_lowercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_uppercase),string.ascii_uppercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.digits),string.digits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.hexdigits),string.hexdigits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.letters),string.letters)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.lowercase),string.lowercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.octdigits),string.octdigits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.punctuation),string.punctuation)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.uppercase),string.uppercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.whitespace),string.whitespace)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_letters), string.ascii_letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_lowercase), string.ascii_lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_uppercase), string.ascii_uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.digits), string.digits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.hexdigits), string.hexdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.letters), string.letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.lowercase), string.lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.octdigits), string.octdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.punctuation), string.punctuation)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.uppercase), string.uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=string.whitespace), string.whitespace)
+
+    def test_generates_string_with_prefix_and_suffix(self):
+        prefix = generators.gen_string(max_length=5)
+        suffix = generators.gen_string(max_length=5)
+
+        regex = re.compile('%s\w{50}' % prefix)
+        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix), regex)
+        regex = re.compile('\w{50}%s' % suffix)
+        self.assertRegexpMatches(generators.gen_string(max_length=50, suffix=suffix), regex)
+        regex = re.compile('%s\w{50}%s' % (prefix, suffix))
+        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix, suffix=suffix), regex)

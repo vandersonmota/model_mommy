@@ -1,7 +1,7 @@
 # -*- coding:utf-8 -*-
 from re import compile
-from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, letters, lowercase, octdigits,
-                    punctuation, uppercase, whitespace)
+from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, octdigits, punctuation,
+                    whitespace)
 
 from django import VERSION
 from django.test import TestCase
@@ -42,12 +42,18 @@ class GeneratesStrings(TestCase):
         self.assertIn(generators.gen_string(max_length=1, chars=ascii_uppercase), ascii_uppercase)
         self.assertIn(generators.gen_string(max_length=1, chars=digits), digits)
         self.assertIn(generators.gen_string(max_length=1, chars=hexdigits), hexdigits)
-        self.assertIn(generators.gen_string(max_length=1, chars=letters), letters)
-        self.assertIn(generators.gen_string(max_length=1, chars=lowercase), lowercase)
         self.assertIn(generators.gen_string(max_length=1, chars=octdigits), octdigits)
         self.assertIn(generators.gen_string(max_length=1, chars=punctuation), punctuation)
-        self.assertIn(generators.gen_string(max_length=1, chars=uppercase), uppercase)
         self.assertIn(generators.gen_string(max_length=1, chars=whitespace), whitespace)
+        try:
+            # Python 3 does NOT defined these string constants
+            from string import letters, lowercase, uppercase
+
+            self.assertIn(generators.gen_string(max_length=1, chars=letters), letters)
+            self.assertIn(generators.gen_string(max_length=1, chars=lowercase), lowercase)
+            self.assertIn(generators.gen_string(max_length=1, chars=uppercase), uppercase)
+        except ImportError:
+            pass
 
     def test_generates_string_with_prefix_and_suffix(self):
         prefix = generators.gen_string(max_length=5)

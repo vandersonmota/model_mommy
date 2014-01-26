@@ -1,13 +1,15 @@
 # -*- coding:utf-8 -*-
-from decimal import Decimal
 from re import compile
 from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, octdigits, punctuation,
                     whitespace)
+from datetime import date
 
 from django import VERSION
 from django.test import TestCase
 
+from mock import patch
 from model_mommy import generators
+from model_mommy import timezone
 
 
 if VERSION < (1, 4):
@@ -93,3 +95,32 @@ class GeneratesDecimals(TestCase):
     def test_generates_invalid_decimal_2(self):
         with self.assertRaises(ValueError):
             generators.gen_decimal(max_digits=0, decimal_places=0)
+
+
+class GeneratesDates(TestCase):
+    def test_generates_date_between_range(self):
+        start_date = date(2014, 1, 26)
+        end_date = date(2015, 1, 26)
+        dummy_date = generators.gen_date(start_date=start_date, end_date=end_date)
+        self.assertLessEqual(dummy_date, end_date)
+        self.assertGreaterEqual(dummy_date, start_date)
+
+    def test_generates_date_with_end_date(self):
+        mock_date = date(2014, 1, 26)
+        with patch.object(timezone, 'now', return_value=mock_date):
+            end_date = date(2015, 1, 26)
+            dummy_date = generators.gen_date(end_date=end_date)
+            self.assertLessEqual(dummy_date, end_date)
+            self.assertGreaterEqual(dummy_date, mock_date)
+
+    def test_generates_date_with_start_date(self):
+        mock_date = date(2015, 1, 26)
+        with patch.object(timezone, 'now', return_value=mock_date):
+            start_date = date(2014, 1, 26)
+            dummy_date = generators.gen_date(start_date=start_date)
+            self.assertLessEqual(dummy_date, mock_date)
+            self.assertGreaterEqual(dummy_date, start_date)
+
+    def test_generates_date_invalid_range(self):
+        with self.assertRaises(ValueError):
+            generators.gen_date(start_date=date(2014, 1, 31), end_date=date(2014, 1, 26))

@@ -9,11 +9,12 @@ callable (which will receive `field` as first argument), it should return a
 list in the format (key, value) where key is the argument name for generator
 and value is the value for that argument.
 """
-
-import string
+from datetime import date
+from string import ascii_letters, digits
 from decimal import Decimal
 from os.path import abspath, join, dirname
-from random import randint, choice, random, uniform
+from random import randint, choice, uniform
+
 from django import VERSION
 from django.core.files.base import ContentFile
 
@@ -87,8 +88,16 @@ def gen_decimal(max_digits, decimal_places):
 gen_decimal.required = ['max_digits', 'decimal_places']
 
 
-def gen_date():
-    return now().date()
+def gen_date(start_date=None, end_date=None):
+    if not start_date:
+        start_date = now().date()
+    if not end_date:
+        end_date = now().date()
+
+    if start_date > end_date:
+        raise ValueError("end_date must be equal or later than start_date: %r > %r." % (start_date, end_date))
+
+    return date.fromordinal(randint(start_date.toordinal(), end_date.toordinal()))
 
 
 def gen_datetime():
@@ -99,16 +108,14 @@ def gen_time():
     return now().time()
 
 
-def gen_string(max_length, chars=string.ascii_letters, prefix='', suffix=''):
+def gen_string(max_length, chars=ascii_letters, prefix='', suffix=''):
     chars = [choice(chars) for i in range(max_length)]
     return prefix + u''.join(chars) + suffix
-
-
 gen_string.required = ['max_length']
 
 
 def gen_slug(max_length=50):
-    valid_chars = string.ascii_letters + string.digits + '_-'
+    valid_chars = ascii_letters + digits + '_-'
     return u''.join(choice(valid_chars) for i in range(max_length))
 
 

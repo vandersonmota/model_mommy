@@ -13,7 +13,7 @@ and value is the value for that argument.
 import string
 from decimal import Decimal
 from os.path import abspath, join, dirname
-from random import randint, choice, random
+from random import randint, choice, random, uniform
 from django import VERSION
 from django.core.files.base import ContentFile
 
@@ -24,6 +24,8 @@ MAX_LENGTH = 300
 # Using sys.maxint here breaks a bunch of tests when running against a
 # Postgres database.
 MAX_INT = 10000
+MAX_FLOAT = 10000.0
+
 
 def get_content_file(content, name):
     if VERSION < (1, 4):
@@ -31,11 +33,13 @@ def get_content_file(content, name):
     else:
         return ContentFile(content, name=name)
 
+
 def gen_file_field():
     name = u'mock_file.txt'
     file_path = abspath(join(dirname(__file__), name))
     with open(file_path, 'rb') as f:
         return get_content_file(f.read(), name=name)
+
 
 def gen_image_field():
     name = u'mock-img.jpeg'
@@ -45,12 +49,12 @@ def gen_image_field():
 
 
 def gen_from_list(L):
-    '''Makes sure all values of the field are generated from the list L
+    """Makes sure all values of the field are generated from the list L
     Usage:
     from mommy import Mommy
     class KidMommy(Mommy):
       attr_mapping = {'some_field':gen_from_list([A, B, C])}
-    '''
+    """
     return lambda: choice(list(L))
 
 # -- DEFAULT GENERATORS --
@@ -65,8 +69,8 @@ def gen_integer(min_int=-MAX_INT, max_int=MAX_INT):
     return randint(min_int, max_int)
 
 
-def gen_float():
-    return random() * gen_integer()
+def gen_float(min_float=-MAX_FLOAT, max_float=MAX_FLOAT):
+    return uniform(min_float, max_float)
 
 
 def gen_decimal(max_digits, decimal_places):

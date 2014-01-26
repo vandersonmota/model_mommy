@@ -1,0 +1,74 @@
+# -*- coding:utf-8 -*-
+from re import compile
+from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, letters, lowercase, octdigits,
+                    punctuation, uppercase, whitespace)
+
+from django import VERSION
+from django.test import TestCase
+
+from model_mommy import generators
+
+
+if VERSION < (1, 4):
+    from test.generic.forms import DummyIPAddressFieldForm
+
+    class MommyGeneratesIPAddresses(TestCase):
+        def test_create_model_with_valid_ipv4(self):
+            form_data = {
+                'ip': generators.gen_ipv4(),
+            }
+            self.assertTrue(DummyIPAddressFieldForm(form_data).is_valid())
+else:
+    from test.generic.forms import DummyGenericIPAddressFieldForm
+
+    class MommyGeneratesIPAddresses(TestCase):
+        def test_create_model_with_valid_ipv4(self):
+            form_data = {
+                'ip': generators.gen_ipv4(),
+            }
+            self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
+
+        def test_create_model_with_valid_ipv6(self):
+            form_data = {
+                'ip': generators.gen_ipv6(),
+            }
+            self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
+
+
+class GeneratesStrings(TestCase):
+    def test_generates_strings(self):
+        self.assertIn(generators.gen_string(max_length=1, chars=ascii_letters), ascii_letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=ascii_lowercase), ascii_lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=ascii_uppercase), ascii_uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=digits), digits)
+        self.assertIn(generators.gen_string(max_length=1, chars=hexdigits), hexdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=letters), letters)
+        self.assertIn(generators.gen_string(max_length=1, chars=lowercase), lowercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=octdigits), octdigits)
+        self.assertIn(generators.gen_string(max_length=1, chars=punctuation), punctuation)
+        self.assertIn(generators.gen_string(max_length=1, chars=uppercase), uppercase)
+        self.assertIn(generators.gen_string(max_length=1, chars=whitespace), whitespace)
+
+    def test_generates_string_with_prefix_and_suffix(self):
+        prefix = generators.gen_string(max_length=5)
+        suffix = generators.gen_string(max_length=5)
+
+        regex = compile('%s\w{50}' % prefix)
+        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix), regex)
+        regex = compile('\w{50}%s' % suffix)
+        self.assertRegexpMatches(generators.gen_string(max_length=50, suffix=suffix), regex)
+        regex = compile('%s\w{50}%s' % (prefix, suffix))
+        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix, suffix=suffix), regex)
+
+
+class GeneratesFloats(TestCase):
+    def test_generates_float_instance(self):
+        dummy = generators.gen_float()
+        self.assertTrue(isinstance(dummy, float))
+
+    def test_generates_float_range(self):
+        min_float = 0.0
+        max_float = 1.0
+        dummy = generators.gen_float(min_float=min_float, max_float=max_float)
+        self.assertGreaterEqual(dummy, min_float)
+        self.assertLessEqual(dummy, max_float)

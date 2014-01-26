@@ -1,17 +1,13 @@
 # -*- coding:utf-8 -*-
-import string
-import re
 from decimal import Decimal
 
 from django.test import TestCase
-from django import VERSION
 from django.db.models.options import Options
 from django.db.models import Manager
 
 from mock import patch, Mock
 
 from model_mommy import mommy
-from model_mommy import generators
 from model_mommy.exceptions import ModelNotFound, AmbiguousModelName, InvalidQuantityException
 from model_mommy.timezone import smart_datetime as datetime
 from test.generic.models import Person, Dog, Store, LonelyPerson, School, SchoolEnrollment, ModelWithImpostorField, Classroom, GuardDog
@@ -344,55 +340,3 @@ class SkipDefaultsTestCase(TestCase):
         self.assertEqual(dummy.default_decimal_field, Decimal('0'))
         self.assertEqual(dummy.default_email_field, 'foo@bar.org')
         self.assertEqual(dummy.default_slug_field, 'a-slug')
-
-
-if VERSION < (1, 4):
-    from test.generic.forms import DummyIPAddressFieldForm
-
-    class MommyGeneratesIPAdresses(TestCase):
-        def test_create_model_with_valid_ipv4(self):
-            form_data = {
-                'ip': generators.gen_ipv4(),
-            }
-            self.assertTrue(DummyIPAddressFieldForm(form_data).is_valid())
-else:
-    from test.generic.forms import DummyGenericIPAddressFieldForm
-
-    class MommyGeneratesIPAdresses(TestCase):
-        def test_create_model_with_valid_ipv4(self):
-            form_data = {
-                'ip': generators.gen_ipv4(),
-            }
-            self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
-
-        def test_create_model_with_valid_ipv6(self):
-            form_data = {
-                'ip': generators.gen_ipv6(),
-            }
-            self.assertTrue(DummyGenericIPAddressFieldForm(form_data).is_valid())
-
-
-class GeneratesStrings(TestCase):
-    def test_generates_strings(self):
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_letters), string.ascii_letters)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_lowercase), string.ascii_lowercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.ascii_uppercase), string.ascii_uppercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.digits), string.digits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.hexdigits), string.hexdigits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.letters), string.letters)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.lowercase), string.lowercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.octdigits), string.octdigits)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.punctuation), string.punctuation)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.uppercase), string.uppercase)
-        self.assertIn(generators.gen_string(max_length=1, chars=string.whitespace), string.whitespace)
-
-    def test_generates_string_with_prefix_and_suffix(self):
-        prefix = generators.gen_string(max_length=5)
-        suffix = generators.gen_string(max_length=5)
-
-        regex = re.compile('%s\w{50}' % prefix)
-        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix), regex)
-        regex = re.compile('\w{50}%s' % suffix)
-        self.assertRegexpMatches(generators.gen_string(max_length=50, suffix=suffix), regex)
-        regex = re.compile('%s\w{50}%s' % (prefix, suffix))
-        self.assertRegexpMatches(generators.gen_string(max_length=50, prefix=prefix, suffix=suffix), regex)

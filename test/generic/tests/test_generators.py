@@ -1,4 +1,5 @@
 # -*- coding:utf-8 -*-
+from decimal import Decimal
 from re import compile
 from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, octdigits, punctuation,
                     whitespace)
@@ -69,8 +70,8 @@ class GeneratesStrings(TestCase):
 
 class GeneratesFloats(TestCase):
     def test_generates_float_instance(self):
-        dummy = generators.gen_float()
-        self.assertTrue(isinstance(dummy, float))
+        dummy_float = generators.gen_float()
+        self.assertTrue(isinstance(dummy_float, float))
 
     def test_generates_float_range(self):
         min_float = 0.0
@@ -78,3 +79,17 @@ class GeneratesFloats(TestCase):
         dummy = generators.gen_float(min_float=min_float, max_float=max_float)
         self.assertGreaterEqual(dummy, min_float)
         self.assertLessEqual(dummy, max_float)
+
+
+class GeneratesDecimals(TestCase):
+    def test_generates_decimal(self):
+        dummy_decimal = generators.gen_decimal(max_digits=10, decimal_places=5)
+        self.assertEqual(len(str(dummy_decimal).replace('.', '')), 10)
+
+    def test_generates_invalid_decimal(self):
+        with self.assertRaises(ValueError):
+            generators.gen_decimal(max_digits=0, decimal_places=5)
+
+    def test_generates_invalid_decimal_2(self):
+        with self.assertRaises(ValueError):
+            generators.gen_decimal(max_digits=0, decimal_places=0)

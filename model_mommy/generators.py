@@ -74,9 +74,16 @@ def gen_float(min_float=-MAX_FLOAT, max_float=MAX_FLOAT):
 
 
 def gen_decimal(max_digits, decimal_places):
+    """Generates a decimal number.
+
+    If the first digit was a 0, the generated decimal would have `max_digits` - 1 digits and would be inaccurate.
+    """
+    if decimal_places >= max_digits:
+        raise ValueError("max_digits must be greater than decimal_places: %d >= %d." % (decimal_places, max_digits))
+
     num_as_str = lambda x: ''.join([str(randint(0, 9)) for i in range(x)])
-    return Decimal("%s.%s" % (num_as_str(max_digits - decimal_places),
-                              num_as_str(decimal_places)))
+    return Decimal(
+        "%s%s.%s" % (str(randint(1, 9)), num_as_str(max_digits - decimal_places - 1), num_as_str(decimal_places)))
 gen_decimal.required = ['max_digits', 'decimal_places']
 
 
@@ -95,6 +102,8 @@ def gen_time():
 def gen_string(max_length, chars=string.ascii_letters, prefix='', suffix=''):
     chars = [choice(chars) for i in range(max_length)]
     return prefix + u''.join(chars) + suffix
+
+
 gen_string.required = ['max_length']
 
 
@@ -118,7 +127,7 @@ def gen_url():
 def gen_email():
     return u"%s@example.com" % gen_string(10)
 
-    
+
 def gen_ipv6():
     return ":".join(format(randint(1, 65535), 'x') for i in range(8))
 

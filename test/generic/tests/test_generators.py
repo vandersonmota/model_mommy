@@ -2,7 +2,7 @@
 from re import compile
 from string import (ascii_letters, ascii_lowercase, ascii_uppercase, digits, hexdigits, octdigits, punctuation,
                     whitespace)
-from datetime import date
+from datetime import date, datetime
 
 from django import VERSION
 from django.test import TestCase
@@ -124,3 +124,33 @@ class GeneratesDates(TestCase):
     def test_generates_date_invalid_range(self):
         with self.assertRaises(ValueError):
             generators.gen_date(start_date=date(2014, 1, 31), end_date=date(2014, 1, 26))
+
+
+class GeneratesDateTimes(TestCase):
+    def test_generates_datetime_between_range(self):
+        start_date = datetime(2014, 1, 27, 0, 0, 0, 0)
+        end_date = datetime(2014, 1, 27, 23, 59, 59, 99999)
+        dummy_datetime = generators.gen_datetime(start_date=start_date, end_date=end_date)
+        self.assertLessEqual(dummy_datetime, end_date)
+        self.assertGreaterEqual(dummy_datetime, start_date)
+
+    def test_generates_datetime_with_end_date(self):
+        mock_datetime = datetime(2014, 1, 27, 0, 0, 0, 22)
+        with patch.object(timezone, 'now', return_value=mock_datetime):
+            end_date = datetime(2014, 1, 27, 23, 59, 59, 99)
+            dummy_datetime = generators.gen_datetime(end_date=end_date)
+            self.assertLessEqual(dummy_datetime, end_date)
+            self.assertGreaterEqual(dummy_datetime, mock_datetime)
+
+    def test_generates_datetime_with_start_date(self):
+        mock_datetime = datetime(2014, 1, 27, 23, 59, 59, 99999)
+        with patch.object(timezone, 'now', return_value=mock_datetime):
+            start_date = datetime(2014, 1, 27, 0, 0, 0, 0)
+            dummy_datetime = generators.gen_datetime(start_date=start_date)
+            self.assertLessEqual(dummy_datetime, mock_datetime)
+            self.assertGreaterEqual(dummy_datetime, start_date)
+
+    def test_generates_date_invalid_range(self):
+        with self.assertRaises(ValueError):
+            generators.gen_datetime(start_date=datetime(2014, 1, 27, 23, 59, 59, 99999),
+                                    end_date=datetime(2014, 1, 27, 0, 0, 0, 0))

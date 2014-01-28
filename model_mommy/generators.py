@@ -9,7 +9,7 @@ callable (which will receive `field` as first argument), it should return a
 list in the format (key, value) where key is the argument name for generator
 and value is the value for that argument.
 """
-from datetime import date
+from datetime import date, timedelta
 from string import ascii_letters, digits
 from decimal import Decimal
 from os.path import abspath, join, dirname
@@ -18,7 +18,7 @@ from random import randint, choice, uniform
 from django import VERSION
 from django.core.files.base import ContentFile
 
-from model_mommy.timezone import now
+from model_mommy import timezone
 
 
 MAX_LENGTH = 300
@@ -90,9 +90,9 @@ gen_decimal.required = ['max_digits', 'decimal_places']
 
 def gen_date(start_date=None, end_date=None):
     if not start_date:
-        start_date = now().date()
+        start_date = timezone.now()
     if not end_date:
-        end_date = now().date()
+        end_date = timezone.now()
 
     if start_date > end_date:
         raise ValueError("end_date must be equal or later than start_date: %r > %r." % (start_date, end_date))
@@ -100,12 +100,25 @@ def gen_date(start_date=None, end_date=None):
     return date.fromordinal(randint(start_date.toordinal(), end_date.toordinal()))
 
 
-def gen_datetime():
-    return now()
+def gen_datetime(start_date=None, end_date=None):
+    if not start_date:
+        start_date = timezone.now()
+    if not end_date:
+        end_date = timezone.now()
+
+    if start_date > end_date:
+        raise ValueError("end_date must be equal or later than start_date: %r > %r." % (start_date, end_date))
+
+    # Gets microseconds between end and start date.
+    delta = end_date - start_date
+    microseconds = ((delta.days * 86400) + delta.seconds) * 1000000 + delta.microseconds
+
+    offset = randint(0, microseconds)
+    return start_date + timedelta(microseconds=offset)
 
 
 def gen_time():
-    return now().time()
+    return timezone.now().time()
 
 
 def gen_string(max_length, chars=ascii_letters, prefix='', suffix=''):

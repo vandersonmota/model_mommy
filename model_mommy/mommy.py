@@ -352,6 +352,7 @@ class Mommy(object):
         `attr_mapping` and `type_mapping` can be defined easely overwriting the
         model.
         '''
+        generator = None
         if field.name in self.attr_mapping:
             generator = self.attr_mapping[field.name]
         elif getattr(field, 'choices'):
@@ -361,7 +362,14 @@ class Mommy(object):
         elif field.__class__ in self.type_mapping:
             generator = self.type_mapping[field.__class__]
         else:
-            raise TypeError('%s is not supported by mommy.' % field.__class__)
+            for base in field.__class__.__bases__:
+                if base in self.type_mapping:
+                    generator = self.type_mapping[base]
+                    break
+
+            if not generator:
+                raise TypeError(
+                    '%s is not supported by mommy.' % field.__class__)
 
         # attributes like max_length, decimal_places are take in account when
         # generating the value.

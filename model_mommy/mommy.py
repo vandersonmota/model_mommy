@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import warnings
 
+from django.db.models.signals import m2m_changed
 from django.conf import settings
 from django.utils import importlib
 from django.contrib.contenttypes import generic
@@ -349,6 +350,12 @@ class Mommy(object):
             m2m_relation = getattr(instance, key)
             through_model = m2m_relation.through
 
+            pks = set([model_instance.pk for model_instance in values])
+            m2m_changed.send(sender=through_model, instance=instance,
+                             action='pre_add', reverse=m2m_relation.reverse,
+                             model=m2m_relation.model, pk_set=pks,
+                             using=m2m_relation.db)
+
             for value in values:
                 if not value.pk:
                     value.save()
@@ -357,6 +364,11 @@ class Mommy(object):
                     m2m_relation.target_field_name: value
                 }
                 make(through_model, **base_kwargs)
+
+            m2m_changed.send(sender=through_model, instance=instance,
+                             action='post_add', reverse=m2m_relation.reverse,
+                             model=m2m_relation.model, pk_set=pks,
+                             using=m2m_relation.db)
 
     def _ip_generator(self, field):
         protocol = getattr(field, 'protocol', '').lower()

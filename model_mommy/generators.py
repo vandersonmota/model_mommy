@@ -159,3 +159,10 @@ def gen_content_type():
     from django.db.models import get_models
 
     return ContentType.objects.get_for_model(choice(get_models()))
+
+# -- CUSTOM GENERATORS --
+
+
+def gen_translatable():
+    temp = gen_string(10)
+    return {'en-US': temp}

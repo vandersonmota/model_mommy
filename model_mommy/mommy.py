@@ -44,6 +44,12 @@ try:
 except ImportError:
     DurationField = None
 
+# adds support for TranslatableField
+try:
+    from gears.core.fields import TranslatableField
+except ImportError:
+    TranslatableField = None
+
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_ipv4_address
 try:
@@ -174,6 +180,8 @@ if BinaryField:
     default_mapping[BinaryField] = generators.gen_byte_string
 if DurationField:
     default_mapping[DurationField] = generators.gen_interval
+if TranslatableField:
+    default_mapping[TranslatableField] = generators.gen_translatable
 
 
 class ModelFinder(object):

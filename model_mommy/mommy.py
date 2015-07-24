@@ -54,7 +54,7 @@ except ImportError:
 
 from . import generators
 from .exceptions import ModelNotFound, AmbiguousModelName, InvalidQuantityException, RecipeIteratorEmpty
-from .utils import import_from_str, import_if_str
+from .utils import import_from_str, _normalize_mapping
 
 from six import string_types, advance_iterator, PY3
 from mock import patch
@@ -152,8 +152,8 @@ default_mapping = {
     TextField: generators.gen_text,
     SlugField: generators.gen_slug,
 
-    ForeignKey: make,
-    OneToOneField: make,
+    ForeignKey: (make, prepare),
+    OneToOneField: (make, prepare),
     ManyToManyField: __m2m_generator,
 
     DateField: generators.gen_date,
@@ -278,12 +278,9 @@ class Mommy(object):
         self.init_type_mapping()
 
     def init_type_mapping(self):
-        self.type_mapping = default_mapping.copy()
+        self.type_mapping = _normalize_mapping(default_mapping.copy())
         generators_from_settings = getattr(settings, 'MOMMY_CUSTOM_FIELDS_GEN', {})
-        for k, v in generators_from_settings.items():
-            field_class = import_if_str(k)
-            generator = import_if_str(v)
-            self.type_mapping[field_class] = generator
+        self.type_mapping.update(_normalize_mapping(generators_from_settings))
 
     def make(self, **attrs):
         '''Creates and persists an instance of the model
@@ -293,8 +290,6 @@ class Mommy(object):
     def prepare(self, **attrs):
         '''Creates, but does not persist, an instance of the model
         associated with Mommy instance.'''
-        self.type_mapping[ForeignKey] = prepare
-        self.type_mapping[OneToOneField] = prepare
         return self._make(commit=False, **attrs)
 
     def get_fields(self):
@@ -338,7 +333,7 @@ class Mommy(object):
                 if field.name not in self.rel_fields and (field.null and not field.fill_optional):
                     continue
                 else:
-                    model_attrs[field.name] = self.generate_value(field)
+                    model_attrs[field.name] = self.generate_value(field, commit)
             elif callable(model_attrs[field.name]):
                 model_attrs[field.name] = model_attrs[field.name]()
             elif field.name in iterator_attrs:
@@ -421,7 +416,7 @@ class Mommy(object):
 
         return generator
 
-    def generate_value(self, field):
+    def generate_value(self, field, commit=True):
         '''
         Calls the generator associated with a field passing all required args.
 
@@ -440,9 +435,9 @@ class Mommy(object):
         elif getattr(field, 'choices'):
             generator = generators.gen_from_choices(field.choices)
         elif isinstance(field, ForeignKey) and issubclass(field.rel.to, ContentType):
-            generator = self.type_mapping[ContentType]
+            generator = self.type_mapping[ContentType][0 if commit else 1]
         elif field.__class__ in self.type_mapping:
-            generator = self.type_mapping[field.__class__]
+            generator = self.type_mapping[field.__class__][0 if commit else 1]
         elif isinstance(field, GenericIPAddressField):
             generator = self._ip_generator(field)
         else:

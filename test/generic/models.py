@@ -235,6 +235,10 @@ class CustomFieldWithoutGeneratorModel(models.Model):
     custom_value = CustomFieldWithoutGenerator()
 
 
+class CustomForeignKeyModel(models.Model):
+    profile = CustomForeignKey(Profile)
+
+
 class DummyUniqueIntegerFieldModel(models.Model):
     value = models.IntegerField(unique=True)
 

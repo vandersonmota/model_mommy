@@ -56,6 +56,7 @@ Custom fields
 Model-mommy allows you to define generators methods for your custom fields or overrides its default generators.
 This could be achieved by specifing a dict on settings with keys defining the fields and values the generator functions.
 Both can be the real python objects imported in settings or just specified as import path string.
+Direct generator assignment leads to usage for make and prepare, if needed a tuple with (make_generator, prepare_generator) can also be used.
 
 Examples:
 
@@ -72,10 +73,26 @@ Examples:
 .. code-block:: python
 
     # in the module code.path:
-    def gen_func():
+    def gen_func_make():
+        return 'value'
+
+    def gen_func_prep():
         return 'value'
 
     # in your settings.py file:
     MOMMY_CUSTOM_FIELDS_GEN = {
         'test.generic.fields.CustomField': 'code.path.gen_func',
+    }
+
+.. code-block:: python
+
+    def gen_make():
+        return 'value'
+
+    def gen_prep():
+        return 'other value'
+
+    # in your settings.py file:
+    MOMMY_CUSTOM_FIELDS_GEN = {
+        'test.generic.fields.CustomField': (gen_make, gen_prep),
     }

@@ -40,7 +40,8 @@ from test.generic.models import DummyGenericForeignKeyModel
 from test.generic.models import DummyFileFieldModel
 from test.generic.models import DummyImageFieldModel
 from test.generic.models import CustomFieldWithoutGeneratorModel, CustomFieldWithGeneratorModel
-from test.generic.generators import gen_value_string
+from test.generic.models import Profile, CustomForeignKeyModel
+from test.generic.generators import gen_foo_string, gen_value_string
 
 try:
     from django.db.models.fields import BinaryField
@@ -368,6 +369,29 @@ class FillingCustomFields(TestCase):
 
         obj = mommy.make(CustomFieldWithGeneratorModel)
         self.assertEqual("value", obj.custom_value)
+
+    def test_uses_separate_generators_for_make_and_prepare_for_custom_field(self):
+        generator_dict = {'test.generic.fields.CustomFieldWithGenerator':
+                                (gen_value_string, gen_foo_string)}
+        setattr(settings, 'MOMMY_CUSTOM_FIELDS_GEN', generator_dict)
+
+        obj = mommy.make(CustomFieldWithGeneratorModel)
+        self.assertEqual("value", obj.custom_value)
+
+        obj = mommy.prepare(CustomFieldWithGeneratorModel)
+        self.assertEqual("foo", obj.custom_value)
+
+    def test_uses_separate_generators_for_make_and_prepare_for_custom_fk(self):
+        generator_dict = {'test.generic.fields.CustomForeignKey':
+                                (lambda: mommy.make(Profile, email='a@local'),
+                                 lambda: mommy.prepare(Profile, email='b@local'))}
+        setattr(settings, 'MOMMY_CUSTOM_FIELDS_GEN', generator_dict)
+
+        obj = mommy.make(CustomForeignKeyModel)
+        self.assertEqual('a@local', obj.profile.email)
+
+        obj = mommy.prepare(CustomForeignKeyModel)
+        self.assertEqual('b@local', obj.profile.email)
 
 
 class FillingAutoFields(TestCase):

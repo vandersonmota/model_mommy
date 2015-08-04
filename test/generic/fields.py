@@ -6,6 +6,9 @@ class CustomFieldWithGenerator(models.TextField):
 class CustomFieldWithoutGenerator(models.TextField):
     pass
 
+class CustomForeignKey(models.ForeignKey):
+    pass
+
 class FakeListField(models.TextField):
     def to_python(self, value):
         return value.split()

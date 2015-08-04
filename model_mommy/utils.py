@@ -31,3 +31,12 @@ def import_from_str(import_string):
     module = importlib.import_module(path)
     return getattr(module, field_name)
 
+
+def _normalize_mapping(mapping):
+    normalized = {}
+    for k, v in mapping.items():
+        field_class = import_if_str(k)
+        v = v if isinstance(v, tuple) else (v, v)
+        generators = tuple(import_if_str(g) for g in v)
+        normalized[field_class] = generators
+    return normalized

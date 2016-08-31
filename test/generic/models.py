@@ -172,6 +172,7 @@ class DummyNullFieldsModel(models.Model):
 
 
 class DummyBlankFieldsModel(models.Model):
+    blank_foreign_key = models.ForeignKey('DummyNullFieldsModel', blank=True)
     blank_char_field = models.CharField(max_length=50, blank=True)
     blank_text_field = models.TextField(max_length=300, blank=True)
 

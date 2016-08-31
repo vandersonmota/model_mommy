@@ -321,9 +321,15 @@ class Mommy(object):
                 continue
 
             if all([field.name not in model_attrs, field.name not in self.rel_fields, field.name not in self.attr_mapping]):
-                # Django is quirky in that BooleanFields are always "blank", but have no default default.
-                if not field.fill_optional and (not issubclass(field.__class__, Field) or field.has_default() or (field.blank and not isinstance(field, BooleanField))):
-                    continue
+                if not field.fill_optional:
+                    if not issubclass(field.__class__, Field):
+                        continue
+                    if field.has_default():
+                        continue
+                    if field.blank and (
+                            isinstance(field, (CharField, TextField)) or
+                            field.null):
+                        continue
 
             if isinstance(field, ManyToManyField):
                 if field.name not in model_attrs:

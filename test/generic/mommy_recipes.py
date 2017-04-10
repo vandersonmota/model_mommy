@@ -95,3 +95,14 @@ movie_with_cast = Recipe('generic.Movie',
 )
 
 overrided_save = Recipe('generic.ModelWithOverridedSave')
+
+company = Recipe('generic.Company',
+    name=seq("Doe's Restaurant"),
+)
+position = Recipe('generic.Position',
+    title=seq('CEO'),
+    company=foreign_key(company)
+)
+employee = Recipe('generic.Employee',
+    positions=related(position),
+)

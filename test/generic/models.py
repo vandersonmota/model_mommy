@@ -310,3 +310,26 @@ else:
         ipv4_field = models.GenericIPAddressField(protocol='IPv4')
         ipv6_field = models.GenericIPAddressField(protocol='IPv6')
         ipv46_field = models.GenericIPAddressField(protocol='both')
+
+
+class Company(models.Model):
+    name = models.CharField(max_length=100)
+
+
+class Position(models.Model):
+    company = models.ForeignKey('generic.Company', related_name='companies')
+    employee = models.ForeignKey('generic.Employee', related_name='positions')
+    title = models.CharField(max_length=50, blank=True)
+
+    class Meta:
+        unique_together = ('company', 'employee')
+
+
+class Employee(models.Model):
+    name = models.CharField(max_length=50, blank=True)
+    email = models.EmailField(blank=True)
+    companies = models.ManyToManyField('generic.Company', through='generic.Position')
+    main_company = models.ForeignKey('generic.Company', null=True, blank=True)
+
+    class Meta:
+        unique_together = ('name', 'email')

@@ -543,7 +543,7 @@ class TestM2MUniqueTogether(TestCase):
 
     def test_override(self):
         employees = mommy.make_recipe(
-            'test.generic.employee', main_company=None, _quantity=3, make_m2m=True,
+            'test.generic.employee', _quantity=3, make_m2m=True,
             _fill_optional=['name', 'email']
         )
         self.assertEqual(len(employees), 3)

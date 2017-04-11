@@ -329,7 +329,6 @@ class Employee(models.Model):
     name = models.CharField(max_length=50, blank=True)
     email = models.EmailField(blank=True)
     companies = models.ManyToManyField('generic.Company', through='generic.Position')
-    main_company = models.ForeignKey('generic.Company', null=True, blank=True)
 
     class Meta:
         unique_together = ('name', 'email')

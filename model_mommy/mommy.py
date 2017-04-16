@@ -293,6 +293,8 @@ class Mommy(object):
                 one_to_many_keys[k] = attrs.pop(k)
 
         instance = self.model(**attrs)
+        if hasattr(instance, 'password'):
+            instance.set_password(instance.password)
         # m2m only works for persisted instances
         if _commit:
             instance.save(**_save_kwargs)

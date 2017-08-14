@@ -314,10 +314,11 @@ else:
 
 class Company(models.Model):
     name = models.CharField(max_length=100)
+    employees = models.ManyToManyField('generic.Employee', through='generic.Position')
 
 
 class Position(models.Model):
-    company = models.ForeignKey('generic.Company', related_name='companies')
+    company = models.ForeignKey('generic.Company', related_name='positions')
     employee = models.ForeignKey('generic.Employee', related_name='positions')
     title = models.CharField(max_length=50, blank=True)
 
@@ -328,7 +329,6 @@ class Position(models.Model):
 class Employee(models.Model):
     name = models.CharField(max_length=50, blank=True)
     email = models.EmailField(blank=True)
-    companies = models.ManyToManyField('generic.Company', through='generic.Position')
 
     class Meta:
         unique_together = ('name', 'email')

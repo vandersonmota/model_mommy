@@ -104,5 +104,5 @@ position = Recipe('generic.Position',
     company=foreign_key(company)
 )
 employee = Recipe('generic.Employee',
-    positions=related(position),
+    positions=related(position), name=seq('John Doe'), email=seq('john@doe.com')
 )

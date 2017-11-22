@@ -304,7 +304,30 @@ class CastMember(models.Model):
     movie = models.ForeignKey(Movie, related_name='cast_members', on_delete=models.CASCADE)
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
 
+
 class DummyGenericIPAddressFieldModel(models.Model):
     ipv4_field = models.GenericIPAddressField(protocol='IPv4')
     ipv6_field = models.GenericIPAddressField(protocol='IPv6')
     ipv46_field = models.GenericIPAddressField(protocol='both')
+
+
+class Company(models.Model):
+    name = models.CharField(max_length=100)
+    employees = models.ManyToManyField('generic.Employee', through='generic.Position')
+
+
+class Position(models.Model):
+    company = models.ForeignKey('generic.Company', related_name='positions')
+    employee = models.ForeignKey('generic.Employee', related_name='positions')
+    title = models.CharField(max_length=50, blank=True)
+
+    class Meta:
+        unique_together = ('company', 'employee')
+
+
+class Employee(models.Model):
+    name = models.CharField(max_length=50, blank=True)
+    email = models.EmailField(blank=True)
+
+    class Meta:
+        unique_together = ('name', 'email')

@@ -523,3 +523,27 @@ class TestIterators(TestCase):
         self.assertEqual(
             r.make().blank_text_field,
             "not an iterator, so don't iterate!")
+
+
+class TestM2MUniqueTogether(TestCase):
+
+    def test_create_many(self):
+        e1, e2, e3 = mommy.make_recipe('test.generic.employee', _quantity=3)
+        self.assertEqual(e1.name, "John Doe1")
+        self.assertEqual(e2.name, "John Doe2")
+        self.assertEqual(e3.name, "John Doe3")
+
+    def test_create_repeat(self):
+        employees = []
+        for _ in range(3):
+            employees.append(mommy.make_recipe('test.generic.employee'))
+        self.assertEqual(employees[0].name, "John Doe1")
+        self.assertEqual(employees[1].name, "John Doe2")
+        self.assertEqual(employees[2].name, "John Doe3")
+
+    def test_override(self):
+        employees = mommy.make_recipe(
+            'test.generic.employee', _quantity=3, make_m2m=True,
+            _fill_optional=['name', 'email']
+        )
+        self.assertEqual(len(employees), 3)

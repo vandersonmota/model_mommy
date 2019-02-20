@@ -5,6 +5,5 @@ repos:
     -   id: check-added-large-files
     -   id: debug-statements
     -   id: end-of-file-fixer
-    -   id: name-tests-test
     -   id: requirements-txt-fixer
     -   id: trailing-whitespace

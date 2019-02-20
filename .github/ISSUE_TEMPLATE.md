@@ -5,11 +5,11 @@ about: Create a report to help us improve
 
 Short summary.
 
-## Expected * behavior
+## Expected behavior
 
 What you expected.
 
-## Actual * behavior
+## Actual behavior
 
 What happened instead.
 

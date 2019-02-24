@@ -38,8 +38,8 @@ class LessSimpleExtendMommy(TestCase):
 
     # TODO: put a better name
     def test_string_to_generator_required(self):
-        def gen_opposite(x):
-            return not x
+        def gen_opposite(default):
+            return not default
 
         gen_opposite.required = ['default']
 

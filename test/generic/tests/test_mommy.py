@@ -218,7 +218,7 @@ class MommyCreatesAssociatedModels(TestCase):
         '''
         person_count = models.Person.objects.count()
         dog = mommy.make(models.GuardDog)
-        self.assertEqual(models.Person.objects.count(), person_count)
+        self.assertEqual(models.Person.objects.count(), person_count + 1)
         self.assertNotEqual(dog.created, None)
 
     def test_attrs_on_related_model_through_parent(self):

@@ -296,7 +296,7 @@ class MommyCreatesAssociatedModels(TestCase):
         self.assertEqual(classroom.students.count(), 0)
 
     def test_m2m_changed_signal_is_fired(self):
-        # Use object attrs instead of mocks for Django 1.4 compat
+        # TODO: Use object attrs instead of mocks for Django 1.4 compat
         self.m2m_changed_fired = False
 
         def test_m2m_changed(*args, **kwargs):

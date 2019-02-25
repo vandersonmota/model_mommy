@@ -454,7 +454,7 @@ def get_required_values(generator, field):
     If required value is a string, simply fetch the value from the field
     and return.
     '''
-    # ¬FIXME: avoid abreviations
+    # FIXME: avoid abbreviations
     rt = {}
     if hasattr(generator, 'required'):
         for item in generator.required:

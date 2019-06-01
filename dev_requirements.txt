@@ -1,5 +1,4 @@
 -r requirements.txt
-django-test-without-migrations==0.6
 pillow
 pre-commit
 psycopg2-binary

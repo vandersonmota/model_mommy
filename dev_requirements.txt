@@ -1,7 +1,6 @@
 -r requirements.txt
 pillow
 pre-commit
-psycopg2-binary
 pytest
 pytest-django
 sphinx
